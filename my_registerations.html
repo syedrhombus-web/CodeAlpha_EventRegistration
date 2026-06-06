@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Registrations</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .email-form {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        input {
+            padding: 12px;
+            width: 70%;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        .registration-card {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+        .cancel-btn {
+            background: #e74c3c;
+            padding: 8px 15px;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+        .cancel-btn:hover {
+            background: #c0392b;
+        }
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #667eea;
+            text-decoration: none;
+        }
+        .no-registrations {
+            text-align: center;
+            color: #999;
+            padding: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 My Registrations</h1>
+        <p>Enter your email to see your registered events</p>
+        
+        <div class="email-form">
+            <input type="email" id="emailInput" placeholder="Enter your email address">
+            <button onclick="loadRegistrations()">View My Events →</button>
+        </div>
+        
+        <div id="registrationsList"></div>
+        
+        <a href="/" class="back-link">← Back to Events</a>
+    </div>
+    
+    <script>
+        async function loadRegistrations() {
+            const email = document.getElementById('emailInput').value;
+            if (!email) {
+                alert('Please enter your email');
+                return;
+            }
+            
+            const response = await fetch(`/api/registrations/${email}`);
+            const registrations = await response.json();
+            const container = document.getElementById('registrationsList');
+            
+            if (registrations.length === 0) {
+                container.innerHTML = '<div class="no-registrations">No registrations found for this email</div>';
+                return;
+            }
+            
+            container.innerHTML = registrations.map(reg => `
+                <div class="registration-card">
+                    <strong>🎯 ${reg.event_name}</strong><br>
+                    📅 ${reg.event_date}<br>
+                    👤 ${reg.name}<br>
+                    📧 ${reg.email}<br>
+                    <button class="cancel-btn" onclick="cancelRegistration(${reg.registration_id}, '${email}')">❌ Cancel Registration</button>
+                </div>
+            `).join('');
+        }
+        
+        async function cancelRegistration(registrationId, email) {
+            if (confirm('Are you sure you want to cancel this registration?')) {
+                const response = await fetch(`/api/cancel/${registrationId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    alert('Registration cancelled!');
+                    loadRegistrations(); // Refresh the list
+                } else {
+                    alert('Failed to cancel registration');
+                }
+            }
+        }
+    </script>
+</body>
+</html>
